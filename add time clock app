@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Employee Time Clock</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f4;
+    margin: 30px;
+  }
+  h1 {
+    text-align: center;
+  }
+  form {
+    max-width: 500px;
+    margin: 0 auto;
+    background: #fff;
+    padding: 20px;
+    border-radius: 8px;
+  }
+  label {
+    display: block;
+    margin-top: 10px;
+  }
+  select, input {
+    width: 100%;
+    padding: 8px;
+    margin-top: 4px;
+    box-sizing: border-box;
+  }
+  button {
+    margin-top: 15px;
+    padding: 10px;
+    width: 100%;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  button:hover {
+    background-color: #45a049;
+  }
+  #results {
+    max-width: 500px;
+    margin: 20px auto;
+    background: #fff;
+    padding: 15px;
+    border-radius: 8px;
+  }
+</style>
+</head>
+<body>
+
+<h1>Employee Time Clock</h1>
+
+<form id="timeClockForm">
+  <label for="name">Employee Name:</label>
+  <input type="text" id="name" required />
+
+  <label for="date">Date:</label>
+  <input type="date" id="date" required />
+
+  <label for="shift">Select Work Shift:</label>
+  <select id="shift" required>
+    <option value="">--Select Shift--</option>
+    <option value="weekday_morning">Weekday Morning 08:00 - 16:59</option>
+    <option value="weekday_evening">Weekday Evening 17:00 - 23:59</option>
+    <option value="weekend">Weekend 08:00 - 23:59</option>
+  </select>
+
+  <button type="submit">Calculate Hours</button>
+</form>
+
+<div id="results"></div>
+
+<script>
+  const shiftTimes = {
+    "weekday_morning": { start: "08:00", end: "16:59" },
+    "weekday_evening": { start: "17:00", end: "23:59" },
+    "weekend": { start: "08:00", end: "23:59" }
+  };
+
+  document.getElementById('timeClockForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const name = document.getElementById('name').value;
+    const date = document.getElementById('date').value;
+    const shiftKey = document.getElementById('shift').value;
+
+    if (!shiftTimes[shiftKey]) {
+      alert("Please select a valid shift");
+      return;
+    }
+
+    const { start, end } = shiftTimes[shiftKey];
+
+    // Convert times to Date objects
+    const inTime = new Date(`1970-01-01T${start}:00`);
+    const outTime = new Date(`1970-01-01T${end}:00`);
+
+    let hoursWorked = (outTime - inTime) / (1000 * 60 * 60);
+    if (hoursWorked < 0) {
+      hoursWorked += 24; // overnight shift handling if needed
+    }
+
+    const resultDiv = document.getElementById('results');
+    resultDiv.innerHTML = `
+      <h3>Time Entry Summary</h3>
+      <p><strong>Name:</strong> ${name}</p>
+      <p><strong>Date:</strong> ${date}</p>
+      <p><strong>Shift:</strong> ${shiftKey.replace('_', ' ')}</p>
+      <p><strong>Start Time:</strong> ${start}</p>
+      <p><strong>End Time:</strong> ${end}</p>
+      <p><strong>Total Hours:</
